@@ -6,14 +6,15 @@ from pathlib import Path
 
 import numpy as np
 import torch
+import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
 
-from src.biology import BiologicalParameters, gene_b_ode_rhs
-from src.physics import physics_residual
-from src.predict import load_trained_model
+from biology import BiologicalParameters, gene_b_ode_rhs
+from physics import physics_residual
+from predict import load_trained_model
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parent
 
 
 def compare_with_ode(
@@ -93,6 +94,30 @@ def save_comparison(path: str | Path, rows: list[dict[str, float]]) -> Path:
     return output_path
 
 
+def save_comparison_plot(path: str | Path, rows: list[dict[str, float]]) -> Path:
+    """Plot the theoretical ODE trajectory against PINN predictions."""
+
+    output_path = Path(path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    times = [row["time"] for row in rows]
+    ode_values = [row["ode_expression"] for row in rows]
+    pinn_values = [row["pinn_expression"] for row in rows]
+
+    figure, axis = plt.subplots(figsize=(9, 6))
+    axis.plot(times, ode_values, label="Theoretical ODE", linewidth=2.5)
+    axis.plot(times, pinn_values, label="PINN prediction", linewidth=2, linestyle="--")
+    axis.set_title("Gene B Expression: Theoretical vs PINN")
+    axis.set_xlabel("Time (hours)")
+    axis.set_ylabel("Gene B expression")
+    axis.legend()
+    axis.grid(True, linestyle="--", alpha=0.4)
+    figure.tight_layout()
+    figure.savefig(output_path, dpi=300, bbox_inches="tight")
+    plt.close(figure)
+    return output_path
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -105,14 +130,21 @@ def main() -> None:
         type=Path,
         default=PROJECT_ROOT / "results" / "ode_comparison.csv",
     )
+    parser.add_argument(
+        "--plot-output",
+        type=Path,
+        default=PROJECT_ROOT / "results" / "gene_b_theoretical_vs_pinn.png",
+    )
     parser.add_argument("--points", type=int, default=201)
     args = parser.parse_args()
 
     model, parameters, time_max = load_trained_model(args.checkpoint)
     metrics, rows = compare_with_ode(model, parameters, time_max, args.points)
     output_path = save_comparison(args.output, rows)
+    plot_path = save_comparison_plot(args.plot_output, rows)
     print(f"PINN versus ODE metrics: {metrics}")
     print(f"Saved point-by-point comparison to {output_path}")
+    print(f"Saved theoretical-versus-PINN plot to {plot_path}")
 
 
 if __name__ == "__main__":

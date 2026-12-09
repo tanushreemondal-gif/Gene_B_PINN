@@ -2,7 +2,7 @@
 
 import torch
 
-from src.biology import DEFAULT_PARAMETERS, BiologicalParameters, gene_b_ode_rhs
+from biology import DEFAULT_PARAMETERS, BiologicalParameters, gene_b_ode_rhs
 
 
 def time_derivative(time: torch.Tensor, expression: torch.Tensor) -> torch.Tensor:

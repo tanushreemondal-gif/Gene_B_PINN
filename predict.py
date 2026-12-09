@@ -8,11 +8,11 @@ from typing import Sequence
 
 import torch
 
-from src.biology import BiologicalParameters
-from src.model import GeneBPINN
+from biology import BiologicalParameters
+from model import GeneBPINN
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parent
 
 
 def load_trained_model(

@@ -9,20 +9,20 @@ import numpy as np
 import torch
 from scipy.integrate import solve_ivp
 
-from src.biology import DEFAULT_PARAMETERS, BiologicalParameters, gene_b_ode_rhs
-from src.data_loader import GeneExpressionData, load_gene_expression_csv
-from src.loss import (
+from biology import DEFAULT_PARAMETERS, BiologicalParameters, gene_b_ode_rhs
+from data_loader import GeneExpressionData, load_gene_expression_csv
+from loss import (
     LossWeights,
     data_loss,
     initial_condition_loss,
     physics_loss,
     total_loss,
 )
-from src.model import DEFAULT_HIDDEN_SIZES, GeneBPINN
-from src.physics import physics_residual
+from model import DEFAULT_HIDDEN_SIZES, GeneBPINN
+from physics import physics_residual
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parent
 
 
 @dataclass(frozen=True)
